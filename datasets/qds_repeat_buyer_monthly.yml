@@ -1,0 +1,62 @@
+unique_name: qds_repeat_buyer_monthly
+object_type: dataset
+label: Repeat Buyer Monthly
+description: 'Account x reporting-month snapshot: buyer months in the rolling 3-month window (reporting month + prior 2) and repeat-buyer flag.'
+connection_id: Connection - BigQuery Order Mart
+sql: |-
+  WITH buys AS (
+    SELECT DISTINCT
+      CAST(o.affiliate_cd AS INT64)          AS affiliate_id,
+      o.ordering_account_id                  AS account_id,
+      DATE_TRUNC(DATE(o.order_ts), MONTH)    AS buy_month
+    FROM `amw-semantic-layer-poc-dev.order_mart.fct_order` o
+    WHERE o.ordering_account_id IS NOT NULL
+    /* TODO: confirm which order_status values count as a purchase (exclude cancelled/returned?) */
+  ),
+  bounds AS (SELECT MAX(buy_month) AS max_month FROM buys),
+  win AS (
+    SELECT b.affiliate_id, b.account_id, b.buy_month,
+           DATE_ADD(b.buy_month, INTERVAL k MONTH) AS report_month
+    FROM buys b, UNNEST([0, 1, 2]) AS k
+  ),
+  agg AS (
+    SELECT w.affiliate_id, w.account_id, w.report_month,
+           COUNT(DISTINCT w.buy_month)                   AS buyer_months_3m,
+           MAX(IF(w.buy_month = w.report_month, 1, 0))   AS buyer_flag
+    FROM win w CROSS JOIN bounds
+    WHERE w.report_month <= bounds.max_month
+    GROUP BY 1, 2, 3
+  )
+  SELECT
+    g.affiliate_id,
+    g.account_id,
+    g.report_month                              AS month_date_key,
+    g.buyer_months_3m,
+    g.buyer_flag,
+    IF(g.buyer_months_3m >= 2, 1, 0)            AS repeat_buyer_flag,
+    1                                           AS active_3m_flag,
+    COALESCE(a.account_key, -1)                 AS account_key   /* account version in effect at month end */
+  FROM agg g
+  LEFT JOIN `amw-semantic-layer-poc-dev.account_mart.dim_account` a
+    ON  a.affiliate_id = g.affiliate_id
+    AND a.account_id   = g.account_id
+    AND a.valid_from_ts < TIMESTAMP(DATE_ADD(g.report_month, INTERVAL 1 MONTH))
+  QUALIFY ROW_NUMBER() OVER (
+    PARTITION BY g.affiliate_id, g.account_id, g.report_month ORDER BY a.valid_from_ts DESC) = 1
+columns:
+- name: affiliate_id
+  data_type: long
+- name: account_id
+  data_type: long
+- name: month_date_key
+  data_type: date
+- name: buyer_months_3m
+  data_type: long
+- name: buyer_flag
+  data_type: long
+- name: repeat_buyer_flag
+  data_type: long
+- name: active_3m_flag
+  data_type: long
+- name: account_key
+  data_type: long

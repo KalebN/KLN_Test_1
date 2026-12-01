@@ -1,0 +1,71 @@
+unique_name: Order Dimension
+object_type: dimension
+label: Order
+type: standard
+description: Order header attributes. All order facts (header, lines, adjustments, payments, shipments) join here on order_key and reach Account, Market and Date through it.
+hierarchies:
+- unique_name: Order Hierarchy
+  label: Order
+  description: Single-level order (country-salesOrderId-source).
+  folder: Order
+  levels:
+  - unique_name: Order
+    secondary_attributes:
+    - unique_name: Order Status
+      label: Order Status
+      description: Current order status.
+      dataset: qds_order_account
+      name_column: order_status
+      key_columns:
+      - order_status
+      folder: Order
+    - unique_name: Order Currency
+      label: Order Currency
+      description: Order currency code.
+      dataset: qds_order_account
+      name_column: currency_cd
+      key_columns:
+      - currency_cd
+      folder: Order
+level_attributes:
+- unique_name: Order
+  label: Order
+  description: 'Order key: country_cd-salesOrderId-source_system_cd.'
+  dataset: qds_order_account
+  name_column: order_key
+  key_columns:
+  - order_key
+relationships:
+- unique_name: Order_Account
+  from:
+    hierarchy: Order Hierarchy
+    level: Order
+    dataset: qds_order_account
+    join_columns:
+    - account_key
+  to:
+    dimension: Account Dimension
+    level: Account Version
+  type: embedded
+- unique_name: Order_Market
+  from:
+    hierarchy: Order Hierarchy
+    level: Order
+    dataset: qds_order_account
+    join_columns:
+    - affiliate_id
+  to:
+    dimension: Market Dimension
+    level: Market
+  type: embedded
+- unique_name: Order_Date
+  from:
+    hierarchy: Order Hierarchy
+    level: Order
+    dataset: qds_order_account
+    join_columns:
+    - order_date_key
+  to:
+    dimension: Date Dimension
+    level: Day
+  type: embedded

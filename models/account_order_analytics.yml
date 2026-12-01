@@ -1,0 +1,123 @@
+unique_name: account_order_analytics
+object_type: model
+label: Account & Order Analytics
+description: Repeat Buyer and Renewal Rate by market, month and account type, plus order activity across header, line, adjustment, payment and shipment facts.
+visible: true
+relationships:
+- unique_name: fct_order_order
+  from:
+    dataset: fct_order
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_order_lines_order
+  from:
+    dataset: fct_order_lines
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_adjustment_order
+  from:
+    dataset: fct_adjustment
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_payment_order
+  from:
+    dataset: fct_payment
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: fct_shipment_order
+  from:
+    dataset: fct_shipment
+    join_columns:
+    - order_key
+  to:
+    dimension: Order Dimension
+    level: Order
+- unique_name: repeat_buyer_date
+  from:
+    dataset: qds_repeat_buyer_monthly
+    join_columns:
+    - month_date_key
+  to:
+    dimension: Date Dimension
+    level: Day
+- unique_name: repeat_buyer_market
+  from:
+    dataset: qds_repeat_buyer_monthly
+    join_columns:
+    - affiliate_id
+  to:
+    dimension: Market Dimension
+    level: Market
+- unique_name: repeat_buyer_account
+  from:
+    dataset: qds_repeat_buyer_monthly
+    join_columns:
+    - account_key
+  to:
+    dimension: Account Dimension
+    level: Account Version
+- unique_name: renewal_date
+  from:
+    dataset: qds_renewal_monthly
+    join_columns:
+    - month_date_key
+  to:
+    dimension: Date Dimension
+    level: Day
+- unique_name: renewal_market
+  from:
+    dataset: qds_renewal_monthly
+    join_columns:
+    - affiliate_id
+  to:
+    dimension: Market Dimension
+    level: Market
+- unique_name: renewal_account
+  from:
+    dataset: qds_renewal_monthly
+    join_columns:
+    - account_key
+  to:
+    dimension: Account Dimension
+    level: Account Version
+metrics:
+- unique_name: Order Count
+  folder: Orders
+- unique_name: Ordering Accounts
+  folder: Orders
+- unique_name: Order Line Count
+  folder: Orders
+- unique_name: Adjustment Count
+  folder: Orders
+- unique_name: Payment Count
+  folder: Orders
+- unique_name: Shipment Count
+  folder: Orders
+- unique_name: Lines per Order
+  folder: Orders
+- unique_name: Repeat Buyers
+  folder: Repeat Buyer
+- unique_name: Buyers in Month
+  folder: Repeat Buyer
+- unique_name: Active Buyers 3M
+  folder: Repeat Buyer
+- unique_name: Repeat Buyer Rate
+  folder: Repeat Buyer
+- unique_name: Renewal Eligible ABOs
+  folder: Renewal
+- unique_name: Renewed ABOs
+  folder: Renewal
+- unique_name: Renewal Rate
+  folder: Renewal

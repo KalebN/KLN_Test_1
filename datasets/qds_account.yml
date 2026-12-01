@@ -1,0 +1,46 @@
+unique_name: qds_account
+object_type: dataset
+label: Account
+description: SCD2 account versions plus an Unknown (-1) member; adds current account type per account.
+connection_id: Connection - BigQuery Order Mart
+sql: |-
+  SELECT
+    a.account_key,
+    a.affiliate_id,
+    a.account_id,
+    CAST(a.account_id AS STRING) AS account_label,
+    a.valid_from_ts,
+    a.valid_to_ts,
+    a.is_current,
+    a.iso_country_cd,
+    COALESCE(a.account_type_cd, 'Unknown')   AS account_type_cd,     /* ASSUMED column name */
+    COALESCE(a.account_status_cd, 'Unknown') AS account_status_cd,   /* ASSUMED column name */
+    COALESCE(FIRST_VALUE(a.account_type_cd) OVER (
+        PARTITION BY a.affiliate_id, a.account_id ORDER BY a.valid_from_ts DESC), 'Unknown') AS current_account_type_cd
+  FROM `amw-semantic-layer-poc-dev.account_mart.dim_account` a
+  UNION ALL
+  SELECT -1, -1, -1, 'Unknown', CAST(NULL AS TIMESTAMP), CAST(NULL AS TIMESTAMP), TRUE,
+         'Unknown', 'Unknown', 'Unknown', 'Unknown'
+columns:
+- name: account_key
+  data_type: long
+- name: affiliate_id
+  data_type: long
+- name: account_id
+  data_type: long
+- name: account_label
+  data_type: string
+- name: valid_from_ts
+  data_type: datetime
+- name: valid_to_ts
+  data_type: datetime
+- name: is_current
+  data_type: boolean
+- name: iso_country_cd
+  data_type: string
+- name: account_type_cd
+  data_type: string
+- name: account_status_cd
+  data_type: string
+- name: current_account_type_cd
+  data_type: string

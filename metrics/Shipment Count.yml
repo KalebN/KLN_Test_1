@@ -1,0 +1,9 @@
+unique_name: Shipment Count
+object_type: metric
+label: Shipment Count
+description: Number of shipment (fulfillment) records.
+calculation_method: sum
+format: '#,##0'
+dataset: fct_shipment
+column: shipment_row_count
+unrelated_dimensions_handling: repeat

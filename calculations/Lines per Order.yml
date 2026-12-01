@@ -1,0 +1,6 @@
+unique_name: Lines per Order
+object_type: metric_calc
+label: Lines per Order
+description: 'Average order lines per order: Order Line Count / Order Count.'
+expression: Divide([Measures].[Order Line Count], [Measures].[Order Count])
+format: '#,##0.00'

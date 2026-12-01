@@ -1,0 +1,79 @@
+unique_name: Account Dimension
+object_type: dimension
+label: Account
+type: standard
+description: Account (SCD2). Facts join to the account version in effect at the event time, so Account Type is point-in-time; Current Account Type gives today's value.
+hierarchies:
+- unique_name: Account Hierarchy
+  label: Account
+  description: Account > hidden account version (SCD2 surrogate).
+  folder: Account
+  levels:
+  - unique_name: Account
+    secondary_attributes:
+    - unique_name: Current Account Type
+      label: Current Account Type
+      description: Account type on the account's latest version (today's type), regardless of event date. Contrast Account Type (as of the event).
+      dataset: qds_account
+      name_column: current_account_type_cd
+      key_columns:
+      - current_account_type_cd
+      folder: Account
+  - unique_name: Account Version
+    is_hidden: true
+- unique_name: Account Type Hierarchy
+  label: Account Type
+  description: Account type as of the event (order time / reporting month end).
+  folder: Account
+  levels:
+  - unique_name: Account Type
+- unique_name: Account Status Hierarchy
+  label: Account Status
+  description: Account status as of the event.
+  folder: Account
+  levels:
+  - unique_name: Account Status
+- unique_name: Account Country Hierarchy
+  label: Account Country
+  description: Account ISO country code as of the event.
+  folder: Account
+  levels:
+  - unique_name: Account Country
+level_attributes:
+- unique_name: Account
+  label: Account
+  description: Account number within its market (affiliate + account id).
+  dataset: qds_account
+  name_column: account_label
+  key_columns:
+  - affiliate_id
+  - account_id
+- unique_name: Account Version
+  label: Account Version
+  description: Hidden SCD2 version surrogate; join target for facts. Not for reporting.
+  dataset: qds_account
+  name_column: account_key
+  key_columns:
+  - account_key
+  is_hidden: true
+- unique_name: Account Type
+  label: Account Type
+  description: Account type (e.g. business owner / ABO, customer) as of the event.
+  dataset: qds_account
+  name_column: account_type_cd
+  key_columns:
+  - account_type_cd
+- unique_name: Account Status
+  label: Account Status
+  description: Account status as of the event.
+  dataset: qds_account
+  name_column: account_status_cd
+  key_columns:
+  - account_status_cd
+- unique_name: Account Country
+  label: Account Country
+  description: ISO country code of the account as of the event.
+  dataset: qds_account
+  name_column: iso_country_cd
+  key_columns:
+  - iso_country_cd

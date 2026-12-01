@@ -1,0 +1,6 @@
+unique_name: Repeat Buyer Rate
+object_type: metric_calc
+label: Repeat Buyer Rate
+description: 'Repeat Buyers / Active Buyers (3-Month): share of recently active accounts that bought in 2+ of the last 3 months.'
+expression: Divide([Measures].[Repeat Buyers], [Measures].[Active Buyers 3M])
+format: percent

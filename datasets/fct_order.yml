@@ -1,0 +1,27 @@
+unique_name: fct_order
+object_type: dataset
+label: fct_order
+description: Order header fact (current state per order).
+connection_id: Connection - BigQuery Order Mart
+table: fct_order
+columns:
+- name: order_key
+  data_type: string
+- name: order_ts
+  data_type: datetime
+- name: order_status
+  data_type: string
+- name: affiliate_cd
+  data_type: string
+- name: ordering_account_id
+  data_type: long
+- name: volume_account_id
+  data_type: long
+- name: currency_cd
+  data_type: string
+- name: order_row_count
+  data_type: long
+  sql: '1'
+- name: buyer_account_key
+  data_type: string
+  sql: CONCAT(affiliate_cd, '-', CAST(ordering_account_id AS STRING))

@@ -1,0 +1,9 @@
+unique_name: Order Count
+object_type: metric
+label: Order Count
+description: Number of orders (order header rows).
+calculation_method: sum
+format: '#,##0'
+dataset: fct_order
+column: order_row_count
+unrelated_dimensions_handling: repeat

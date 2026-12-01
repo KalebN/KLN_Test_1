@@ -1,0 +1,57 @@
+unique_name: qds_renewal_monthly
+object_type: dataset
+label: Renewal Monthly
+description: 'Eligible ABO x renewal-window month (Sep-Nov grace period): eligible and renewed-by-month-end flags.'
+connection_id: Connection - BigQuery Order Mart
+sql: |-
+  WITH py AS (
+    SELECT y AS perf_year_num, DATE(y, 8, 31) AS py_end
+    FROM UNNEST(GENERATE_ARRAY(2017, 2027)) AS y
+  ),
+  eligible AS (   /* active business owner (ABO) at the end of the performance year */
+    SELECT a.affiliate_id, a.account_id, a.account_key, p.perf_year_num, p.py_end
+    FROM `amw-semantic-layer-poc-dev.account_mart.dim_account` a
+    JOIN py p
+      ON  a.valid_from_ts < TIMESTAMP(DATE_ADD(p.py_end, INTERVAL 1 DAY))
+      AND COALESCE(a.valid_to_ts, TIMESTAMP '9999-12-31') >= TIMESTAMP(DATE_ADD(p.py_end, INTERVAL 1 DAY))
+    WHERE a.affiliate_id IN (70, 180)
+      AND a.account_type_cd   = 'ABO'      /* ASSUMED column + code value */
+      AND a.account_status_cd = 'ACTIVE'   /* ASSUMED column + code value */
+  ),
+  months AS (     /* 3-month grace period after the 31-Aug expiration: Sep, Oct, Nov */
+    SELECT p.perf_year_num, DATE_ADD(DATE(p.perf_year_num, 9, 1), INTERVAL k MONTH) AS month_start
+    FROM py p, UNNEST([0, 1, 2]) AS k
+  )
+  SELECT
+    e.affiliate_id,
+    e.account_id,
+    e.account_key,                 /* version at performance-year end */
+    e.perf_year_num,
+    m.month_start                  AS month_date_key,
+    1                              AS eligible_flag,
+    MAX(IF(r.account_key IS NOT NULL, 1, 0)) AS renewed_flag   /* renewed by end of this month */
+  FROM eligible e
+  JOIN months m USING (perf_year_num)
+  LEFT JOIN `amw-semantic-layer-poc-dev.account_mart.dim_account` r
+    ON  r.affiliate_id = e.affiliate_id
+    AND r.account_id   = e.account_id
+    AND r.valid_from_ts < TIMESTAMP(DATE_ADD(m.month_start, INTERVAL 1 MONTH))
+    AND COALESCE(r.valid_to_ts, TIMESTAMP '9999-12-31') >= TIMESTAMP(DATE_ADD(m.month_start, INTERVAL 1 MONTH))
+    AND r.expiration_dt > e.py_end   /* ASSUMED column: renewal pushes expiration past the PY end */
+  WHERE m.month_start <= CURRENT_DATE()
+  GROUP BY 1, 2, 3, 4, 5, 6
+columns:
+- name: affiliate_id
+  data_type: long
+- name: account_id
+  data_type: long
+- name: account_key
+  data_type: long
+- name: perf_year_num
+  data_type: long
+- name: month_date_key
+  data_type: date
+- name: eligible_flag
+  data_type: long
+- name: renewed_flag
+  data_type: long

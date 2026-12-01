@@ -1,0 +1,88 @@
+unique_name: Date Dimension
+object_type: dimension
+label: Date Dimension
+type: time
+description: 'Conformed calendar for all facts: calendar Year > Quarter > Month > Day and performance year (Sep-Aug) > performance month > Day.'
+hierarchies:
+- unique_name: Calendar Hierarchy
+  label: Calendar
+  description: Calendar Year > Quarter > Month > Day.
+  folder: Date
+  levels:
+  - unique_name: Year
+  - unique_name: Quarter
+  - unique_name: Month
+    secondary_attributes:
+    - unique_name: Month of Year
+      label: Month of Year
+      description: Calendar month name (January-December) regardless of year.
+      dataset: qds_date
+      name_column: month_of_year_name
+      key_columns:
+      - month_of_year
+      sort_column: month_of_year
+      folder: Date
+  - unique_name: Day
+- unique_name: Performance Year Hierarchy
+  label: Performance Year
+  description: Performance year (September-August, named by the ending year) > performance month > Day. Renewal cycle axis.
+  folder: Date
+  levels:
+  - unique_name: Performance Year
+  - unique_name: Performance Month
+  - unique_name: Day
+level_attributes:
+- unique_name: Year
+  label: Year
+  description: Calendar year.
+  dataset: qds_date
+  name_column: year_name
+  key_columns:
+  - year_num
+  sort_column: year_num
+  time_unit: year
+- unique_name: Quarter
+  label: Quarter
+  description: Calendar quarter (e.g. 2025 Q3).
+  dataset: qds_date
+  name_column: quarter_name
+  key_columns:
+  - quarter_key
+  sort_column: quarter_key
+  time_unit: quarter
+- unique_name: Month
+  label: Month
+  description: Calendar month (YYYY-MM); the reporting month for Repeat Buyer and Renewal Rate.
+  dataset: qds_date
+  name_column: month_name
+  key_columns:
+  - month_key
+  sort_column: month_key
+  time_unit: month
+- unique_name: Day
+  label: Day
+  description: Calendar date. Monthly snapshot facts post on the first day of the month.
+  dataset: qds_date
+  name_column: date_name
+  key_columns:
+  - date_key
+  sort_column: date_key
+  time_unit: day
+- unique_name: Performance Year
+  label: Performance Year
+  description: Performance year Sep-Aug, labeled by ending year (PY 2026 = Sep 2025-Aug 2026).
+  dataset: qds_date
+  name_column: perf_year_name
+  key_columns:
+  - perf_year_num
+  sort_column: perf_year_num
+  time_unit: year
+- unique_name: Performance Month
+  label: Performance Month
+  description: Month within the performance year (M01 = September ... M12 = August).
+  dataset: qds_date
+  name_column: perf_month_name
+  key_columns:
+  - month_key
+  sort_column: month_key
+  time_unit: month

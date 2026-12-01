@@ -1,0 +1,16 @@
+unique_name: fct_adjustment
+object_type: dataset
+label: fct_adjustment
+description: Order adjustments (line- or order-level).
+connection_id: Connection - BigQuery Order Mart
+table: fct_adjustment
+columns:
+- name: adjustment_key
+  data_type: string
+- name: order_key
+  data_type: string
+- name: order_line_key
+  data_type: string
+- name: adjustment_row_count
+  data_type: long
+  sql: '1'

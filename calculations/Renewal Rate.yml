@@ -1,0 +1,6 @@
+unique_name: Renewal Rate
+object_type: metric_calc
+label: Renewal Rate
+description: 'Share of ABOs eligible for renewal who renewed: ABOs Renewed / ABOs Eligible for Renewal. Monthly through the Sep-Nov grace period; at performance-year level shows the final (November) rate.'
+expression: Divide([Measures].[Renewed ABOs], [Measures].[Renewal Eligible ABOs])
+format: percent

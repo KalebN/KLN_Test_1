@@ -1,0 +1,9 @@
+unique_name: Payment Count
+object_type: metric
+label: Payment Count
+description: Number of payment and refund records.
+calculation_method: sum
+format: '#,##0'
+dataset: fct_payment
+column: payment_row_count
+unrelated_dimensions_handling: repeat

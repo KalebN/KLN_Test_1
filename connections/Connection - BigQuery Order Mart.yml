@@ -1,0 +1,6 @@
+unique_name: Connection - BigQuery Order Mart
+label: Connection - BigQuery Order Mart
+object_type: connection
+as_connection: BigQuery
+database: amw-semantic-layer-poc-dev
+schema: order_mart

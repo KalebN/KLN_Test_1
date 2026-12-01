@@ -1,0 +1,13 @@
+unique_name: Renewal Eligible ABOs
+object_type: metric
+label: ABOs Eligible for Renewal
+description: Business owners (ABOs) active at the end of the performance year being renewed (31 Aug). Snapshot over the Sep-Nov renewal window.
+calculation_method: sum
+format: '#,##0'
+dataset: qds_renewal_monthly
+column: eligible_flag
+unrelated_dimensions_handling: repeat
+semi_additive:
+  position: last
+  relationships:
+  - renewal_date

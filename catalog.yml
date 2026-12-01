@@ -1,0 +1,7 @@
+unique_name: account_order_analytics_catalog
+object_type: catalog
+label: Account & Order Analytics
+description: 'Initial semantic model over the account and order star schemas: repeat buyer, renewal rate, and order activity by market, month and account type.'
+version: 1.7
+aggressive_agg_promotion: false
+build_speculative_aggs: false

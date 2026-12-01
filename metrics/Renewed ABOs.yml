@@ -1,0 +1,13 @@
+unique_name: Renewed ABOs
+object_type: metric
+label: ABOs Renewed
+description: Eligible ABOs that have renewed for the current renewal period by the end of the month (within the 3-month grace period).
+calculation_method: sum
+format: '#,##0'
+dataset: qds_renewal_monthly
+column: renewed_flag
+unrelated_dimensions_handling: repeat
+semi_additive:
+  position: last
+  relationships:
+  - renewal_date

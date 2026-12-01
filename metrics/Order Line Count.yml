@@ -1,0 +1,9 @@
+unique_name: Order Line Count
+object_type: metric
+label: Order Line Count
+description: Number of order lines.
+calculation_method: sum
+format: '#,##0'
+dataset: fct_order_lines
+column: line_row_count
+unrelated_dimensions_handling: repeat

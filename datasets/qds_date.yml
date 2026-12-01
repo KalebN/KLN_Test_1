@@ -1,0 +1,56 @@
+unique_name: qds_date
+object_type: dataset
+label: Date
+description: Generated calendar (2016-2027) with calendar and Sep-Aug performance-year attributes.
+connection_id: Connection - BigQuery Order Mart
+sql: |-
+  SELECT
+    d                                                   AS date_key,
+    FORMAT_DATE('%Y-%m-%d', d)                          AS date_name,
+    EXTRACT(YEAR FROM d)                                AS year_num,
+    CAST(EXTRACT(YEAR FROM d) AS STRING)                AS year_name,
+    EXTRACT(YEAR FROM d) * 10 + EXTRACT(QUARTER FROM d) AS quarter_key,
+    FORMAT_DATE('%Y Q%Q', d)                            AS quarter_name,
+    EXTRACT(QUARTER FROM d)                             AS quarter_of_year,
+    EXTRACT(YEAR FROM d) * 100 + EXTRACT(MONTH FROM d)  AS month_key,
+    FORMAT_DATE('%Y-%m', d)                             AS month_name,
+    EXTRACT(MONTH FROM d)                               AS month_of_year,
+    FORMAT_DATE('%B', d)                                AS month_of_year_name,
+    EXTRACT(YEAR FROM d) + IF(EXTRACT(MONTH FROM d) >= 9, 1, 0)                        AS perf_year_num,
+    CONCAT('PY ', CAST(EXTRACT(YEAR FROM d) + IF(EXTRACT(MONTH FROM d) >= 9, 1, 0) AS STRING)) AS perf_year_name,
+    MOD(EXTRACT(MONTH FROM d) + 3, 12) + 1              AS perf_month_of_year,
+    CONCAT('PY ', CAST(EXTRACT(YEAR FROM d) + IF(EXTRACT(MONTH FROM d) >= 9, 1, 0) AS STRING),
+           ' M', FORMAT('%02d', MOD(EXTRACT(MONTH FROM d) + 3, 12) + 1),
+           ' (', FORMAT_DATE('%b', d), ')')             AS perf_month_name
+  FROM UNNEST(GENERATE_DATE_ARRAY(DATE '2016-01-01', DATE '2027-12-31')) AS d
+columns:
+- name: date_key
+  data_type: date
+- name: date_name
+  data_type: string
+- name: year_num
+  data_type: long
+- name: year_name
+  data_type: string
+- name: quarter_key
+  data_type: long
+- name: quarter_name
+  data_type: string
+- name: quarter_of_year
+  data_type: long
+- name: month_key
+  data_type: long
+- name: month_name
+  data_type: string
+- name: month_of_year
+  data_type: long
+- name: month_of_year_name
+  data_type: string
+- name: perf_year_num
+  data_type: long
+- name: perf_year_name
+  data_type: string
+- name: perf_month_of_year
+  data_type: long
+- name: perf_month_name
+  data_type: string

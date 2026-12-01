@@ -1,0 +1,29 @@
+unique_name: Market Dimension
+object_type: dimension
+label: Market
+type: standard
+description: Market / affiliate (country business unit). Orders cover Japan (070) and Korea (180).
+hierarchies:
+- unique_name: Market Hierarchy
+  label: Market
+  description: Single-level market (affiliate).
+  folder: Market
+  levels:
+  - unique_name: Market
+    secondary_attributes:
+    - unique_name: Affiliate Code
+      label: Affiliate Code
+      description: Three-digit affiliate code (e.g. 070).
+      dataset: qds_market
+      name_column: affiliate_cd
+      key_columns:
+      - affiliate_cd
+      folder: Market
+level_attributes:
+- unique_name: Market
+  label: Market
+  description: Market name (Japan, Korea, ...), keyed by affiliate_id.
+  dataset: qds_market
+  name_column: market_name
+  key_columns:
+  - affiliate_id

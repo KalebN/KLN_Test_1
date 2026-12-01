@@ -1,0 +1,14 @@
+unique_name: fct_order_lines
+object_type: dataset
+label: fct_order_lines
+description: Order line fact (order x line).
+connection_id: Connection - BigQuery Order Mart
+table: fct_order_lines
+columns:
+- name: order_line_key
+  data_type: string
+- name: order_key
+  data_type: string
+- name: line_row_count
+  data_type: long
+  sql: '1'
