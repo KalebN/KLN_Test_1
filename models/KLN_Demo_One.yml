@@ -1,0 +1,12 @@
+unique_name: KLN_Demo_One
+object_type: model
+label: KLN_Demo_One
+metrics: []
+relationships:
+  - unique_name: LINEITEM_empty_dimension
+    from:
+      dataset: LINEITEM
+      join_columns: []
+    to:
+      dimension: ''
+      level: ''

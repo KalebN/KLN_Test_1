@@ -1,0 +1,6 @@
+unique_name: con_SNOWFLAKE_SAMPLE_DATA_TPCH_SF10
+object_type: connection
+label: con_SNOWFLAKE_SAMPLE_DATA_TPCH_SF10
+as_connection: SnowflakePartner
+database: SNOWFLAKE_SAMPLE_DATA
+schema: TPCH_SF10
