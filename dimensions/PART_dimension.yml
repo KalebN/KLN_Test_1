@@ -1,0 +1,43 @@
+unique_name: PART_dimension
+object_type: dimension
+label: PART dimension
+hierarchies:
+  - unique_name: PART_dimension Hierarchy
+    label: PART_dimension Hierarchy
+    levels:
+      - unique_name: P_MFGR
+      - unique_name: P_BRAND
+      - unique_name: PART_dimension Level
+        secondary_attributes:
+          - unique_name: P_COMMENT
+            label: P_COMMENT
+            contains_unique_names: false
+            dataset: PART
+            is_unique_key: false
+            key_columns:
+              - P_COMMENT
+            name_column: P_COMMENT
+level_attributes:
+  - unique_name: PART_dimension Level
+    label: Part
+    contains_unique_names: false
+    dataset: PART
+    is_unique_key: false
+    key_columns:
+      - P_PARTKEY
+    name_column: P_NAME
+  - unique_name: P_BRAND
+    label: P_BRAND
+    contains_unique_names: false
+    dataset: PART
+    key_columns:
+      - P_BRAND
+    name_column: P_BRAND
+  - unique_name: P_MFGR
+    label: P_MFGR
+    contains_unique_names: false
+    dataset: PART
+    key_columns:
+      - P_MFGR
+    name_column: P_MFGR
+type: standard

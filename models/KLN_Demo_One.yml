@@ -1,12 +1,14 @@
 unique_name: KLN_Demo_One
 object_type: model
 label: KLN_Demo_One
-metrics: []
+metrics:
+  - unique_name: m_LINEITEM_L_QUANTITY_sum
 relationships:
-  - unique_name: LINEITEM_empty_dimension
+  - unique_name: LINEITEM_L_PARTKEY_to_PART_dimension_PART_dimension Level
     from:
       dataset: LINEITEM
-      join_columns: []
+      join_columns:
+        - L_PARTKEY
     to:
-      dimension: ''
-      level: ''
+      dimension: PART_dimension
+      level: PART_dimension Level

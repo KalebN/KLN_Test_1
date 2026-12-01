@@ -1,0 +1,6 @@
+unique_name: m_LINEITEM_L_QUANTITY_sum
+object_type: metric
+label: Quantity Sold
+calculation_method: sum
+column: L_QUANTITY
+dataset: LINEITEM
