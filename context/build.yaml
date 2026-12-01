@@ -3,6 +3,7 @@ inputs:
   use_case: ./use_case.md            # extracted from Semantic_Layer_Exercise_Info_for_Vendors.docx
   erd: ./erd_gold_layer.png          # ERD embedded in the exercise doc
   ddl: null                          # not yet available (service account arrives 11/30)
+verifications: ./verifications.md
   data_source: null                  # no profile / live access yet
 unrelated_dimension_handling: repeat
 warehouse: BigQuery

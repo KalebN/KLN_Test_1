@@ -6,7 +6,7 @@ connection_id: Connection - BigQuery Order Mart
 sql: |-
   WITH buys AS (
     SELECT DISTINCT
-      CAST(o.affiliate_cd AS INT64)          AS affiliate_id,
+      SAFE_CAST(o.affiliate_cd AS INT64)          AS affiliate_id,
       o.ordering_account_id                  AS account_id,
       DATE_TRUNC(DATE(o.order_ts), MONTH)    AS buy_month
     FROM `amw-semantic-layer-poc-dev.order_mart.fct_order` o

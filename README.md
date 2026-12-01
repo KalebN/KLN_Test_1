@@ -1,4 +1,4 @@
-# Account & Order Analytics — initial SML model (v0, pre-data-access)
+# Account & Order Analytics — initial SML model (v0.1)
 
 First draft of the semantic model for the account/order exercise, built from the exercise document and its ERD before access to the data. It covers the two required metrics (Repeat Buyer, Renewal Rate) by market, month and account type, plus order activity across the five order facts. **Columns marked ASSUMED below must be checked against the real BigQuery schema before loading.**
 
@@ -8,6 +8,7 @@ First draft of the semantic model for the account/order exercise, built from the
 - `context/use_case.md` — text extracted from the document (use case + metric definitions; the NLQs are implied by "metrics across a mix of dimensions").
 - `context/erd_gold_layer.png` — ERD of the gold layer (account_mart, order_mart, common_mart).
 - `context/build.yaml` — build parameters and assumed columns for this run.
+- `context/verifications.md` — facts confirmed with the customer after the initial build.
 - DDL — (not provided; schema access arrives with the service account on 11/30).
 - Data profile — (not provided).
 - Target warehouse — BigQuery, project `amw-semantic-layer-poc-dev`.
@@ -27,7 +28,7 @@ First draft of the semantic model for the account/order exercise, built from the
 ## Assumptions and decisions
 
 - **ASSUMED columns (not in ERD):** `dim_account.account_type_cd`, `dim_account.account_status_cd`, `dim_account.expiration_dt`, and the code values `'ABO'` / `'ACTIVE'`. Used by `qds_account` and `qds_renewal_monthly`. Replace with real names on 11/30.
-- **Buyer account = `fct_order.ordering_account_id`** (ERD) rather than `volume_account_id`; the doc text says `order_for_account_id`. Open question for Amway.
+- **VERIFIED (2026-11-30): account-to-order join.** `dim_account.affiliate_id` + `account_id` join to `fct_order.affiliate_cd` + `ordering_account_id` (the ERD's "planned" link), so `ordering_account_id` is the buyer account. `affiliate_cd` (STRING, e.g. '070') is converted with `SAFE_CAST(... AS INT64)`. A malformed code then falls to the Unknown member instead of failing the query. See `context/verifications.md`.
 - **No order-status filter** on purchases yet (TODO in `qds_repeat_buyer_monthly`); confirm which statuses count as a purchase.
 - **Order month = `DATE(order_ts)`** in UTC. If `order_ts` is UTC, Japan/Korea (UTC+9) month boundaries shift. Verify and switch to `DATE(order_ts, 'Asia/Tokyo')` if needed.
 - **SCD2 join resolved in query datasets, not model relationships.** AtScale relationships only join on equal keys. `qds_order_account` (narrow, one row per order) stamps the account version in effect at order time. Unmatched orders get `account_key = -1`, and `qds_account` adds a -1 Unknown member so order totals still match `fct_order`. Validity window is half-open `[valid_from_ts, valid_to_ts)` with NULL/open end handled by COALESCE.

@@ -6,7 +6,7 @@ connection_id: Connection - BigQuery Order Mart
 sql: |-
   SELECT
     o.order_key,
-    CAST(o.affiliate_cd AS INT64)  AS affiliate_id,
+    SAFE_CAST(o.affiliate_cd AS INT64)  AS affiliate_id,
     o.ordering_account_id,
     DATE(o.order_ts)               AS order_date_key,      /* verify timezone (JST/KST vs UTC) */
     o.order_status,
@@ -14,8 +14,8 @@ sql: |-
     COALESCE(a.account_key, -1)    AS account_key          /* -1 = unknown member (unmatched orders) */
   FROM `amw-semantic-layer-poc-dev.order_mart.fct_order` o
   LEFT JOIN `amw-semantic-layer-poc-dev.account_mart.dim_account` a
-    ON  a.affiliate_id = CAST(o.affiliate_cd AS INT64)
-    AND a.account_id   = o.ordering_account_id
+    ON  a.affiliate_id = SAFE_CAST(o.affiliate_cd AS INT64)
+    AND a.account_id   = o.ordering_account_id     /* VERIFIED join keys (affiliate_cd/ordering_account_id) */
     AND o.order_ts >= a.valid_from_ts
     AND o.order_ts <  COALESCE(a.valid_to_ts, TIMESTAMP '9999-12-31')
   QUALIFY ROW_NUMBER() OVER (PARTITION BY o.order_key ORDER BY a.valid_from_ts DESC) = 1
